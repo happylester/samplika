@@ -1,0 +1,13 @@
+services:
+  api:
+    image: samplika-api-with-data:latest
+    container_name: samplika_api
+    ports:
+      - "80:80"
+    volumes:
+      - samplika_data:/data
+    environment:
+      - DATABASE_URL=sqlite:////data/samplika.db
+
+volumes:
+  samplika_data:

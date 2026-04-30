@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Samplika - Учёт контрольных образцов</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Montserrat', sans-serif; background: #111827; color: white; min-height: 100vh; }
+        .font-display { font-family: 'Playfair Display', serif; }
+        .btn { padding: 0.5rem 1rem; border-radius: 0.5rem; font-weight: 500; transition: all 0.2s; cursor: pointer; }
+        .btn-primary { background: #2563eb; color: white; }
+        .btn-primary:hover { background: #1d4ed8; }
+        .btn-secondary { background: #374151; color: #d1d5db; }
+        .btn-secondary:hover { background: #4b5563; }
+        .card { background: #1f2937; border: 1px solid #374151; border-radius: 0.75rem; }
+        .input { width: 100%; background: #374151; border: 1px solid #4b5563; border-radius: 0.5rem; padding: 0.5rem 1rem; color: white; }
+        .view { display: none; }
+        .view.active { display: block; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 0.75rem; text-align: left; border-bottom: 1px solid #374151; }
+        th { background: #374151; }
+        tr:hover { background: #374151; }
+    </style>
+</head>
+<body>
+    <nav class="bg-gray-800 border-b border-gray-700 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-gradient-to-br from-blue-500 to-purple-600 p-2 rounded-lg">
+                        <i class="fas fa-flask text-white text-xl"></i>
+                    </div>
+                    <h1 class="text-2xl font-display font-bold bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">Samplika</h1>
+                </div>
+                <div class="flex space-x-4">
+                    <button onclick="showView('dashboard')" class="btn btn-secondary">Дашборд</button>
+                    <button onclick="showView('products')" class="btn btn-secondary">Продукты</button>
+                    <button onclick="showView('series')" class="btn btn-secondary">Серии</button>
+                    <button onclick="showView('samples')" class="btn btn-secondary">Образцы</button>
+                    <button onclick="showView('withdrawals')" class="btn btn-secondary">Отборы</button>
+                    <button onclick="window.open('/ai', '_blank')" class="btn btn-primary">AI Помощник</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 py-8">
+        <div id="view-dashboard" class="view active">
+            <h2 class="text-3xl font-display font-bold mb-6">Дашборд</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="card p-6">
+                    <div class="flex items-center space-x-4">
+                        <div class="bg-blue-600/20 p-3 rounded-lg"><i class="fas fa-box text-blue-500 text-2xl"></i></div>
+                        <div><p class="text-gray-400 text-sm">Продукты</p><p class="text-2xl font-bold" id="stat-products">Загрузка...</p></div>
+                    </div>
+                </div>
+                <div class="card p-6">
+                    <div class="flex items-center space-x-4">
+                        <div class="bg-purple-600/20 p-3 rounded-lg"><i class="fas fa-layer-group text-purple-500 text-2xl"></i></div>
+                        <div><p class="text-gray-400 text-sm">Серии</p><p class="text-2xl font-bold" id="stat-series">Загрузка...</p></div>
+                    </div>
+                </div>
+                <div class="card p-6">
+                    <div class="flex items-center space-x-4">
+                        <div class="bg-green-600/20 p-3 rounded-lg"><i class="fas fa-flask text-green-500 text-2xl"></i></div>
+                        <div><p class="text-gray-400 text-sm">Образцы</p><p class="text-2xl font-bold" id="stat-samples">Загрузка...</p></div>
+                    </div>
+                </div>
+            </div>
+            <div id="dashboard-content"></div>
+        </div>
+
+        <div id="view-products" class="view">
+            <h2 class="text-3xl font-display font-bold mb-6">Продукты</h2>
+            <div class="card p-6"><div id="products-list">Загрузка...</div></div>
+        </div>
+
+        <div id="view-series" class="view">
+            <h2 class="text-3xl font-display font-bold mb-6">Серии</h2>
+            <div class="card p-6"><div id="series-list">Загрузка...</div></div>
+        </div>
+
+        <div id="view-samples" class="view">
+            <h2 class="text-3xl font-display font-bold mb-6">Образцы</h2>
+            <div class="card p-6"><div id="samples-list">Загрузка...</div></div>
+        </div>
+
+        <div id="view-withdrawals" class="view">
+            <h2 class="text-3xl font-display font-bold mb-6">Отборы</h2>
+            <div class="card p-6"><div id="withdrawals-list">Загрузка...</div></div>
+        </div>
+    </main>
+
+    <script>
+        const API_URL = 'http://localhost';
+        
+        function showView(view) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.getElementById('view-' + view).classList.add('active');
+            if (view === 'dashboard') loadDashboard();
+            if (view === 'products') loadData('products', '/products/');
+            if (view === 'series') loadData('series', '/series/');
+            if (view === 'samples') loadData('samples', '/samples/');
+            if (view === 'withdrawals') loadData('withdrawals', '/withdrawals/');
+        }
+
+        async function loadDashboard() {
+            try {
+                const stats = await fetch(API_URL + '/withdrawals/statistics').then(r => r.json());
+                document.getElementById('stat-products').textContent = stats.total_products || 0;
+                document.getElementById('stat-series').textContent = stats.total_series || 0;
+                document.getElementById('stat-samples').textContent = stats.total_samples || 0;
+            } catch (e) {
+                document.getElementById('dashboard-content').innerHTML = '<p class="text-red-400">Ошибка: ' + e.message + '</p>';
+            }
+        }
+
+        async function loadData(view, endpoint) {
+            const div = document.getElementById(view + '-list');
+            div.innerHTML = 'Загрузка...';
+            try {
+                const data = await fetch(API_URL + endpoint).then(r => r.json());
+                if (Array.isArray(data) && data.length > 0) {
+                    let html = '<table><thead><tr>';
+                    const keys = Object.keys(data[0]);
+                    keys.forEach(k => html += '<th>' + k + '</th>');
+                    html += '</tr></thead><tbody>';
+                    data.forEach(item => {
+                        html += '<tr>';
+                        keys.forEach(k => {
+                            let val = item[k];
+                            if (val && typeof val === 'object') val = JSON.stringify(val);
+                            html += '<td>' + (val !== null ? val : '-') + '</td>';
+                        });
+                        html += '</tr>';
+                    });
+                    html += '</tbody></table>';
+                    div.innerHTML = html;
+                } else {
+                    div.innerHTML = '<p>Нет данных</p>';
+                }
+            } catch (e) {
+                div.innerHTML = '<p class="text-red-400">Ошибка: ' + e.message + '</p>';
+            }
+        }
+
+        loadDashboard();
+    </script>
+</body>
+</html>

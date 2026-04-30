@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Samplika - Учёт контрольных образцов</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background: #0a0a0a; 
+            color: #e5e5e5;
+        }
+        .nav-item { 
+            transition: all 0.2s; 
+            color: #a3a3a3;
+        }
+        .nav-item:hover { 
+            color: white;
+            background: rgba(255,255,255,0.05);
+        }
+        .nav-item.active { 
+            color: #60a5fa;
+        }
+        .stat-card { 
+            transition: transform 0.2s; 
+            background: #111111; 
+            border: 1px solid #262626;
+        }
+        .stat-card:hover { 
+            transform: translateY(-2px); 
+            border-color: #404040;
+        }
+        .btn { 
+            transition: all 0.2s; 
+        }
+        .btn:hover { 
+            transform: translateY(-1px); 
+        }
+        .modal { display: none; }
+        .modal.active { display: flex; }
+        .view { display: none; }
+        .view.active { display: block; }
+        header { 
+            background: #0a0a0a; 
+            border-bottom: 1px solid #262626; 
+        }
+        .content-card { 
+            background: #111111; 
+            border: 1px solid #262626; 
+        }
+        table { width: 100%; }
+        th { background: #1a1a1a; color: #d4d4d4; }
+        td { border-bottom: 1px solid #262626; }
+        tr:hover { background: #1a1a1a; }
+        input, select { 
+            background: #1a1a1a; 
+            border: 1px solid #333333; 
+            color: white; 
+        }
+        input::placeholder, select { color: #737373; }
+        input:focus, select:focus { 
+            outline: none; 
+            border-color: #60a5fa; 
+        }
+    </style>
+</head>
+<body class="flex flex-col h-screen">
+    <!-- Top Navigation -->
+    <header class="flex items-center justify-between px-8 py-4">
+        <div class="flex items-center space-x-4">
+            <div class="bg-gradient-to-br from-blue-500 to-purple-600 p-2 rounded-lg">
+                <i class="fas fa-flask text-white text-xl"></i>
+            </div>
+            <h1 class="text-2xl font-bold bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
+                Samplika
+            </h1>
+        </div>
+        <nav class="flex items-center space-x-6">
+            <a onclick="showView('dashboard')" class="nav-item active cursor-pointer px-3 py-2 rounded text-sm font-medium">
+                <i class="fas fa-chart-line mr-2"></i>Дашборд
+            </a>
+            <a onclick="showView('products')" class="nav-item cursor-pointer px-3 py-2 rounded text-sm font-medium">
+                <i class="fas fa-box mr-2"></i>Продукты
+            </a>
+            <a onclick="showView('series')" class="nav-item cursor-pointer px-3 py-2 rounded text-sm font-medium">
+                <i class="fas fa-layer-group mr-2"></i>Серии
+            </a>
+            <a onclick="showView('samples')" class="nav-item cursor-pointer px-3 py-2 rounded text-sm font-medium">
+                <i class="fas fa-flask mr-2"></i>Образцы
+            </a>
+            <a onclick="showView('reports')" class="nav-item cursor-pointer px-3 py-2 rounded text-sm font-medium">
+                <i class="fas fa-file-alt mr-2"></i>Отчёты
+            </a>
+            <a href="/ai" target="_blank" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded text-sm font-medium transition-all">
+                <i class="fas fa-robot mr-2"></i>AI Помощник
+            </a>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 overflow-auto p-8">
+        <!-- Dashboard View -->
+        <div id="view-dashboard" class="view active">
+            <p class="text-gray-400 mb-6">Система учёта контрольных образцов</p>
+            
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                <div class="stat-card rounded-lg p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-400 text-sm">Продуктов</p>
+                            <p class="text-3xl font-bold text-white" id="stat-products">0</p>
+                        </div>
+                        <div class="bg-blue-900/30 p-3 rounded-lg">
+                            <i class="fas fa-box text-blue-400 text-2xl"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-card rounded-lg p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-400 text-sm">Серий</p>
+                            <p class="text-3xl font-bold text-white" id="stat-series">0</p>
+                        </div>
+                        <div class="bg-purple-900/30 p-3 rounded-lg">
+                            <i class="fas fa-layer-group text-purple-400 text-2xl"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-card rounded-lg p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-400 text-sm">Образцов</p>
+                            <p class="text-3xl font-bold text-white" id="stat-samples">0</p>
+                        </div>
+                        <div class="bg-green-900/30 p-3 rounded-lg">
+                            <i class="fas fa-flask text-green-400 text-2xl"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-card rounded-lg p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-400 text-sm">Отборов</p>
+                            <p class="text-3xl font-bold text-white" id="stat-withdrawals">0</p>
+                        </div>
+                        <div class="bg-yellow-900/30 p-3 rounded-lg">
+                            <i class="fas fa-hand-holding-medical text-yellow-400 text-2xl"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chart -->
+            <div class="content-card rounded-lg p-6 mb-8">
+                <h3 class="text-lg font-semibold mb-4 text-gray-200">График отборов за последний месяц</h3>
+                <canvas id="withdrawalsChart" height="100"></canvas>
+            </div>
+
+            <!-- Three Columns -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Recent Withdrawals -->
+                <div class="content-card rounded-lg p-6">
+                    <h3 class="text-lg font-semibold mb-4 text-gray-200">Последние отборы</h3>
+                    <div id="recent-withdrawals" class="text-sm">Загрузка...</div>
+                </div>
+
+                <!-- Expiring Samples -->
+                <div class="content-card rounded-lg p-6">
+                    <h3 class="text-lg font-semibold mb-4 text-red-400">Истекающие образцы</h3>
+                    <div id="expiring-samples" class="text-sm">Загрузка...</div>
+                </div>
+
+                <!-- Low Quantity -->
+                <div class="content-card rounded-lg p-6">
+                    <h3 class="text-lg font-semibold mb-4 text-orange-400">Заканчивающиеся материалы</h3>
+                    <div id="low-quantity" class="text-sm">Загрузка...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Products View -->
+        <div id="view-products" class="view">
+            <div class="content-card rounded-lg p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-lg font-semibold text-gray-200">Каталог лекарственных средств и контрольных стандартов</h3>
+                    <button onclick="openModal('product-modal')" class="btn bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
+                        <i class="fas fa-plus mr-2"></i>Добавить продукт
+                    </button>
+                </div>
+                <table class="w-full">
+                    <thead>
+                        <tr>
+                            <th class="p-3 text-left">Название</th>
+                            <th class="p-3 text-left">Тип</th>
+                            <th class="p-3 text-left">Производитель</th>
+                            <th class="p-3 text-left">Рег. номер</th>
+                        </tr>
+                    </thead>
+                    <tbody id="products-table"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Series View -->
+        <div id="view-series" class="view">
+            <div class="content-card rounded-lg p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-lg font-semibold text-gray-200">Регистрация партий с датами выпуска и сроками хранения</h3>
+                    <button class="btn bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
+                        <i class="fas fa-plus mr-2"></i>Добавить серию
+                    </button>
+                </div>
+                <table class="w-full">
+                    <thead>
+                        <tr>
+                            <th class="p-3 text-left">Продукт</th>
+                            <th class="p-3 text-left">Партия</th>
+                            <th class="p-3 text-left">Дата выпуска</th>
+                            <th class="p-3 text-left">Истекает</th>
+                            <th class="p-3 text-left">Статус</th>
+                        </tr>
+                    </thead>
+                    <tbody id="series-table"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Samples View -->
+        <div id="view-samples" class="view">
+            <div class="content-card rounded-lg p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-lg font-semibold text-gray-200">Детальный учёт образцов с условиями хранения</h3>
+                    <button class="btn bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
+                        <i class="fas fa-plus mr-2"></i>Добавить образец
+                    </button>
+                </div>
+                <table class="w-full">
+                    <thead>
+                        <tr>
+                            <th class="p-3 text-left">Серия</th>
+                            <th class="p-3 text-left">Номер</th>
+                            <th class="p-3 text-left">Остаток</th>
+                            <th class="p-3 text-left">Хранение</th>
+                            <th class="p-3 text-left">Место</th>
+                            <th class="p-3 text-left">Статус</th>
+                        </tr>
+                    </thead>
+                    <tbody id="samples-table"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Reports View -->
+        <div id="view-reports" class="view">
+            <h3 class="text-lg font-semibold mb-6 text-gray-200">Сводки для инспекций и внутренних аудитов</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="content-card rounded-lg p-6 cursor-pointer hover:border-blue-500 transition-colors" onclick="generateReport('summary')">
+                    <div class="flex items-center space-x-4">
+                        <div class="bg-blue-900/30 p-3 rounded-lg"><i class="fas fa-boxes text-blue-400 text-2xl"></i></div>
+                        <div>
+                            <h4 class="font-semibold text-gray-200">Сводка по остаткам</h4>
+                            <p class="text-sm text-gray-400">Текущие остатки по всем сериям</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="content-card rounded-lg p-6 cursor-pointer hover:border-red-500 transition-colors" onclick="generateReport('expiration_report')">
+                    <div class="flex items-center space-x-4">
+                        <div class="bg-red-900/30 p-3 rounded-lg"><i class="fas fa-exclamation-triangle text-red-400 text-2xl"></i></div>
+                        <div>
+                            <h4 class="font-semibold text-gray-200">Истечение срока</h4>
+                            <p class="text-sm text-gray-400">Образцы, истекающие в ближайшие 6 месяцев</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="content-card rounded-lg p-6 cursor-pointer hover:border-green-500 transition-colors" onclick="generateReport('withdrawal_history')">
+                    <div class="flex items-center space-x-4">
+                        <div class="bg-green-900/30 p-3 rounded-lg"><i class="fas fa-history text-green-400 text-2xl"></i></div>
+                        <div>
+                            <h4 class="font-semibold text-gray-200">История отборов</h4>
+                            <p class="text-sm text-gray-400">Полная история отборов</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="content-card rounded-lg p-6 cursor-pointer hover:border-purple-500 transition-colors" onclick="generateReport('audit_trail')">
+                    <div class="flex items-center space-x-4">
+                        <div class="bg-purple-900/30 p-3 rounded-lg"><i class="fas fa-clipboard-list text-purple-400 text-2xl"></i></div>
+                        <div>
+                            <h4 class="font-semibold text-gray-200">Аудитная трасса</h4>
+                            <p class="text-sm text-gray-400">Все изменения в системе</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="content-card rounded-lg p-6 cursor-pointer hover:border-yellow-500 transition-colors" onclick="generateReport('consumption_forecast')">
+                    <div class="flex items-center space-x-4">
+                        <div class="bg-yellow-900/30 p-3 rounded-lg"><i class="fas fa-chart-line text-yellow-400 text-2xl"></i></div>
+                        <div>
+                            <h4 class="font-semibold text-gray-200">Прогноз расходов</h4>
+                            <p class="text-sm text-gray-400">AI-прогноз расходования материалов</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="report-result" class="mt-6 hidden">
+                <div class="content-card rounded-lg p-6">
+                    <h4 class="font-semibold mb-4 text-gray-200">Результат отчёта</h4>
+                    <div id="report-content" class="text-sm"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Product Modal -->
+    <div id="product-modal" class="modal fixed inset-0 bg-black bg-opacity-75 items-center justify-center z-50">
+        <div class="content-card rounded-lg p-6 w-full max-w-md">
+            <h3 class="text-lg font-semibold mb-4 text-gray-200">Добавить продукт</h3>
+            <form id="product-form" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium mb-1 text-gray-300">Название</label>
+                    <input type="text" name="name" class="w-full border rounded p-2" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1 text-gray-300">Тип</label>
+                    <select name="product_type" class="w-full border rounded p-2" required>
+                        <option value="">Выберите тип</option>
+                        <option value="pharmaceutical">Лекарственное средство</option>
+                        <option value="biological">Биологическое</option>
+                        <option value="control_standard">Контрольный стандарт</option>
+                        <option value="chemical">Химическое</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1 text-gray-300">Производитель</label>
+                    <input type="text" name="manufacturer" class="w-full border rounded p-2">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1 text-gray-300">Регистрационный номер</label>
+                    <input type="text" name="registration_number" class="w-full border rounded p-2">
+                </div>
+                <div class="flex justify-end space-x-2">
+                    <button type="button" onclick="closeModal('product-modal')" class="px-4 py-2 text-gray-400 hover:text-white">Отмена</button>
+                    <button type="submit" class="btn bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Создать</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost';
+        let withdrawalsChart = null;
+
+        function showView(view) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById('view-' + view).classList.add('active');
+            
+            const navItems = document.querySelectorAll('.nav-item');
+            const viewIndex = { 'dashboard': 0, 'products': 1, 'series': 2, 'samples': 3, 'reports': 4 };
+            if (viewIndex[view] !== undefined) {
+                navItems[viewIndex[view]].classList.add('active');
+            }
+            
+            const titles = { 'dashboard': 'Дашборд', 'products': 'Продукты', 'series': 'Серии', 'samples': 'Образцы', 'reports': 'Отчёты' };
+            document.getElementById('page-title')?.classList;
+            
+            if (view === 'dashboard') loadDashboard();
+            if (view === 'products') loadTable('products', '/products/', ['name', 'product_type', 'manufacturer', 'registration_number']);
+            if (view === 'series') loadTable('series', '/series/', ['product.name', 'batch_number', 'release_date', 'expiration_date', 'status']);
+            if (view === 'samples') loadTable('samples', '/samples/', ['series.batch_number', 'sample_number', 'current_quantity', 'storage_condition', 'storage_location', 'status']);
+        }
+
+        async function loadDashboard() {
+            try {
+                const stats = await fetch(API_URL + '/withdrawals/statistics').then(r => r.json());
+                document.getElementById('stat-products').textContent = stats.total_products || 0;
+                document.getElementById('stat-series').textContent = stats.total_series || 0;
+                document.getElementById('stat-samples').textContent = stats.total_samples || 0;
+                document.getElementById('stat-withdrawals').textContent = stats.total_withdrawals || 0;
+
+                const withdrawals = await fetch(API_URL + '/withdrawals/').then(r => r.json()).catch(() => []);
+                const recentDiv = document.getElementById('recent-withdrawals');
+                if (Array.isArray(withdrawals) && withdrawals.length > 0) {
+                    recentDiv.innerHTML = withdrawals.slice(0, 5).map(w => 
+                        '<div class="mb-2 pb-2 border-b border-gray-700 last:border-0">' +
+                        '<p class="font-medium text-gray-200">' + w.sample.sample_number + '</p>' +
+                        '<p class="text-gray-500 text-xs">' + new Date(w.withdrawal_date).toLocaleDateString() + ' - ' + w.quantity + ' шт</p>' +
+                        '</div>'
+                    ).join('');
+                } else {
+                    recentDiv.innerHTML = '<p class="text-gray-500">Нет данных</p>';
+                }
+
+                const expiring = await fetch(API_URL + '/samples/expiring/soon').then(r => r.json()).catch(() => []);
+                const expiringDiv = document.getElementById('expiring-samples');
+                if (Array.isArray(expiring) && expiring.length > 0) {
+                    expiringDiv.innerHTML = expiring.slice(0, 5).map(s => 
+                        '<div class="mb-2 pb-2 border-b border-gray-700 last:border-0 text-red-400">' +
+                        '<p class="font-medium">' + s.series.batch_number + '</p>' +
+                        '<p class="text-xs">' + new Date(s.series.expiration_date).toLocaleDateString() + '</p>' +
+                        '</div>'
+                    ).join('');
+                } else {
+                    expiringDiv.innerHTML = '<p class="text-gray-500">Нет истекающих</p>';
+                }
+
+                const lowQty = await fetch(API_URL + '/samples/low-quantity').then(r => r.json()).catch(() => []);
+                const lowQtyDiv = document.getElementById('low-quantity');
+                if (Array.isArray(lowQty) && lowQty.length > 0) {
+                    lowQtyDiv.innerHTML = lowQty.slice(0, 5).map(s => 
+                        '<div class="mb-2 pb-2 border-b border-gray-700 last:border-0 text-orange-400">' +
+                        '<p class="font-medium">' + s.sample_number + '</p>' +
+                        '<p class="text-xs">' + s.current_quantity + ' ' + s.unit + '</p>' +
+                        '</div>'
+                    ).join('');
+                } else {
+                    lowQtyDiv.innerHTML = '<p class="text-gray-500">Нет проблем</p>';
+                }
+
+                const trends = await fetch(API_URL + '/withdrawals/trends?days=30').then(r => r.json()).catch(() => ({ data: [] }));
+                if (trends.data && trends.data.length > 0) {
+                    const ctx = document.getElementById('withdrawalsChart').getContext('2d');
+                    if (withdrawalsChart) withdrawalsChart.destroy();
+                    withdrawalsChart = new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: trends.data.map(d => new Date(d.date).toLocaleDateString()),
+                            datasets: [{
+                                label: 'Отборы',
+                                data: trends.data.map(d => d.count),
+                                borderColor: '#60a5fa',
+                                backgroundColor: 'rgba(96, 165, 250, 0.1)',
+                                tension: 0.4
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            plugins: { legend: { display: false } },
+                            scales: { 
+                                y: { 
+                                    beginAtZero: true,
+                                    grid: { color: '#333' },
+                                    ticks: { color: '#999' }
+                                },
+                                x: {
+                                    grid: { color: '#333' },
+                                    ticks: { color: '#999' }
+                                }
+                            }
+                        }
+                    });
+                }
+
+            } catch (e) {
+                console.error('Dashboard error:', e);
+            }
+        }
+
+        function loadTable(view, endpoint, fields) {
+            fetch(API_URL + endpoint)
+                .then(r => r.json())
+                .then(data => {
+                    const tbody = document.getElementById(view + '-table');
+                    if (Array.isArray(data) && data.length > 0) {
+                        tbody.innerHTML = data.slice(0, 20).map(item => {
+                            let html = '<tr>';
+                            fields.forEach(f => {
+                                const val = f.split('.').reduce((obj, key) => obj && obj[key], item);
+                                html += '<td class="p-3 text-gray-300">' + (val !== null ? val : '-') + '</td>';
+                            });
+                            html += '</tr>';
+                            return html;
+                        }).join('');
+                    } else {
+                        tbody.innerHTML = '<tr><td colspan="' + fields.length + '" class="p-3 text-center text-gray-500">Нет данных</td></tr>';
+                    }
+                })
+                .catch(e => {
+                    document.getElementById(view + '-table').innerHTML = '<tr><td class="p-3 text-red-400">Ошибка: ' + e.message + '</td></tr>';
+                });
+        }
+
+        function generateReport(type) {
+            fetch(API_URL + '/withdrawals/reports', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ report_type: type })
+            })
+            .then(r => r.json())
+            .then(report => {
+                return fetch(API_URL + '/withdrawals/reports/' + report.id).then(r => r.json());
+            })
+            .then(reportData => {
+                document.getElementById('report-result').classList.remove('hidden');
+                let html = '';
+                if (reportData.summary) {
+                    html += '<div class="mb-4"><strong class="text-gray-200">Сводка:</strong><pre class="bg-gray-900 p-3 rounded whitespace-pre-line text-gray-300">' + reportData.summary + '</pre></div>';
+                }
+                if (reportData.content) {
+                    try {
+                        const contentObj = typeof reportData.content === 'string' ? JSON.parse(reportData.content) : reportData.content;
+                        html += '<pre class="bg-gray-900 p-3 rounded text-xs overflow-auto max-h-96 text-gray-300">' + JSON.stringify(contentObj, null, 2) + '</pre>';
+                    } catch (e) {
+                        html += '<pre class="bg-gray-900 p-3 rounded text-xs text-gray-300">' + reportData.content + '</pre>';
+                    }
+                }
+                document.getElementById('report-content').innerHTML = html;
+            })
+            .catch(e => alert('Ошибка: ' + e.message));
+        }
+
+        function openModal(id) { document.getElementById(id).classList.add('active'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+        document.getElementById('product-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            const data = Object.fromEntries(formData);
+            fetch(API_URL + '/products/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            })
+            .then(r => {
+                if (r.ok) {
+                    closeModal('product-modal');
+                    this.reset();
+                    showView('products');
+                } else {
+                    alert('Ошибка создания');
+                }
+            })
+            .catch(e => alert('Ошибка: ' + e.message));
+        });
+
+        loadDashboard();
+    </script>
+</body>
+</html>
