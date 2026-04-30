@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <title>Samplika - Учёт контрольных образцов</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-gray-100">
+    <nav class="bg-slate-800 p-4">
+        <button onclick="showView('dashboard')">Дашборд</button>
+        <button onclick="showView('series')">Серии</button>
+        <button onclick="showView('samples')">Образцы</button>
+        <button onclick="showView('reports')">Отчёты</button>
+        <button onclick="window.location.href='/ai'">AI Помощник</button>
+    </nav>
+    <main class="p-4">
+        <div id="dashboard-view" class="view"><h1>Дашборд</h1></div>
+        <div id="series-view" class="view hidden"><h1>Серии</h1></div>
+        <div id="samples-view" class="view hidden"><h1>Образцы</h1></div>
+        <div id="reports-view" class="view hidden"><h1>Отчёты</h1></div>
+    </main>
+    <script>
+        function showView(v) {
+            document.querySelectorAll('.view').forEach(el => el.classList.add('hidden'));
+            const el = document.getElementById(v+'-view');
+            if(el) el.classList.remove('hidden');
+        }
+        showView('dashboard');
+    </script>
+</body>
+</html>

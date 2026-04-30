@@ -1,0 +1,658 @@
+﻿<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Samplika - ╨г╤З╤С╤В ╨║╨╛╨╜╤В╤А╨╛╨╗╤М╨╜╤Л╤Е ╨╛╨▒╤А╨░╨╖╤Ж╨╛╨▓</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        dark: {
+                            900: '#0f172a',
+                            800: '#1e293b',
+                            700: '#334155',
+                            600: '#475569'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Montserrat', 'system-ui', 'sans-serif'],
+                        display: ['Playfair Display', 'serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body class="bg-dark-900 text-gray-100 min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-dark-800 border-b border-dark-700 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-gradient-to-br from-blue-500 to-purple-600 p-2 rounded-lg">
+                        <i class="fas fa-flask text-white text-xl"></i>
+                    </div>
+                    <h1 class="text-2xl font-display font-black bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
+                        Samplika
+                    </h1>
+                </div>
+                <div class="flex space-x-4">
+                    <button onclick="showView('dashboard')" class="btn btn-secondary">
+                        <i class="fas fa-chart-line mr-2"></i>╨Ф╨░╤И╨▒╨╛╤А╨┤
+                    </button>
+                    <button onclick="showView('products')" class="btn btn-secondary">
+                        <i class="fas fa-box mr-2"></i>╨Я╤А╨╛╨┤╤Г╨║╤В╤Л
+                    </button>
+                    <button onclick="showView('series')" class="btn btn-secondary">
+                        <i class="fas fa-layer-group mr-2"></i>╨б╨╡╤А╨╕╨╕
+                    </button>
+                    <button onclick="showView('samples')" class="btn btn-secondary">
+                        <i class="fas fa-vial mr-2"></i>╨Ю╨▒╤А╨░╨╖╤Ж╤Л
+                    </button>
+                    <button onclick="showView('reports')" class="btn btn-secondary">
+                        <i class="fas fa-file-alt mr-2"></i>╨Ю╤В╤З╤С╤В╤Л
+                    </button>
+                    <button onclick="window.location.href='/ai'" class="btn btn-primary">
+                        <i class="fas fa-robot mr-2"></i>AI ╨Я╨╛╨╝╨╛╤Й╨╜╨╕╨║
+                    </button>
+                    <button onclick="window.location.href='/ai'" class=btn
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="mb-8">
+            <h2 class="text-3xl font-display font-bold text-white mb-2">╨Ф╨░╤И╨▒╨╛╤А╨┤</h2>
+            <p class="text-gray-400">╨б╨╕╤Б╤В╨╡╨╝╨░ ╤Г╤З╤С╤В╨░ ╨║╨╛╨╜╤В╤А╨╛╨╗╤М╨╜╤Л╤Е ╨╛╨▒╤А╨░╨╖╤Ж╨╛╨▓</p>
+        </div>
+        
+        <!-- Dashboard View -->
+        <div id="dashboard-view" class="view">
+            
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="card p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-400 text-sm">╨Я╤А╨╛╨┤╤Г╨║╤В╨╛╨▓</p>
+                            <p class="text-3xl font-bold mt-1" id="stat-products">0</p>
+                        </div>
+                        <div class="bg-blue-600/20 p-3 rounded-lg">
+                            <i class="fas fa-box text-blue-500 text-2xl"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-400 text-sm">╨б╨╡╤А╨╕╨╣</p>
+                            <p class="text-3xl font-bold mt-1" id="stat-series">0</p>
+                        </div>
+                        <div class="bg-purple-600/20 p-3 rounded-lg">
+                            <i class="fas fa-layer-group text-purple-500 text-2xl"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-400 text-sm">╨Ю╨▒╤А╨░╨╖╤Ж╨╛╨▓</p>
+                            <p class="text-3xl font-bold mt-1" id="stat-samples">0</p>
+                        </div>
+                        <div class="bg-green-600/20 p-3 rounded-lg">
+                            <i class="fas fa-vial text-green-500 text-2xl"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-400 text-sm">╨Ю╤В╨▒╨╛╤А╨╛╨▓</p>
+                            <p class="text-3xl font-bold mt-1" id="stat-withdrawals">0</p>
+                        </div>
+                        <div class="bg-orange-600/20 p-3 rounded-lg">
+                            <i class="fas fa-clipboard-list text-orange-500 text-2xl"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Withdrawal Trends Chart -->
+            <div class="card p-6 mb-8">
+                <h3 class="text-xl font-bold mb-4">╨У╤А╨░╤Д╨╕╨║ ╨╛╤В╨▒╨╛╤А╨╛╨▓ ╨╖╨░ ╨┐╨╛╤Б╨╗╨╡╨┤╨╜╨╕╨╣ ╨╝╨╡╤Б╤П╤Ж</h3>
+                <div class="h-64">
+                    <canvas id="withdrawalsChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Recent Activity, Expiring and Low Quantity -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Recent Withdrawals -->
+                <div class="card p-6">
+                    <h3 class="text-xl font-bold mb-4">╨Я╨╛╤Б╨╗╨╡╨┤╨╜╨╕╨╡ ╨╛╤В╨▒╨╛╤А╤Л</h3>
+                    <div id="recent-withdrawals" class="space-y-3">
+                        <p class="text-gray-400">╨Ч╨░╨│╤А╤Г╨╖╨║╨░...</p>
+                    </div>
+                </div>
+
+                <!-- Expiring Soon -->
+                <div class="card p-6">
+                    <h3 class="text-xl font-bold mb-4">╨Ш╤Б╤В╨╡╨║╨░╤О╤Й╨╕╨╡ ╨╛╨▒╤А╨░╨╖╤Ж╤Л</h3>
+                    <div id="expiring-samples" class="space-y-3">
+                        <p class="text-gray-400">╨Ч╨░╨│╤А╤Г╨╖╨║╨░...</p>
+                    </div>
+                </div>
+
+                <!-- Low Quantity -->
+                <div class="card p-6">
+                    <h3 class="text-xl font-bold mb-4">╨Ч╨░╨║╨░╨╜╤З╨╕╨▓╨░╤О╤Й╨╕╨╡╤Б╤П ╨╝╨░╤В╨╡╤А╨╕╨░╨╗╤Л</h3>
+                    <div id="low-quantity-samples" class="space-y-3">
+                        <p class="text-gray-400">╨Ч╨░╨│╤А╤Г╨╖╨║╨░...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Products View -->
+        <div id="products-view" class="view hidden">
+            <div class="mb-6">
+                <h2 class="text-3xl font-display font-bold text-white">╨Я╤А╨╛╨┤╤Г╨║╤В╤Л</h2>
+                <p class="text-gray-400">╨Ъ╨░╤В╨░╨╗╨╛╨│ ╨╗╨╡╨║╨░╤А╤Б╤В╨▓╨╡╨╜╨╜╤Л╤Е ╤Б╤А╨╡╨┤╤Б╤В╨▓ ╨╕ ╨║╨╛╨╜╤В╤А╨╛╨╗╤М╨╜╤Л╤Е ╤Б╤В╨░╨╜╨┤╨░╤А╤В╨╛╨▓</p>
+            </div>
+            <div class="flex justify-between items-center mt-4">
+                <button onclick="openModal('product-modal')" class="btn btn-primary">
+                    <i class="fas fa-plus mr-2"></i>╨Ф╨╛╨▒╨░╨▓╨╕╤В╤М ╨┐╤А╨╛╨┤╤Г╨║╤В
+                </button>
+            </div>
+            <div class="card overflow-hidden">
+                <table class="w-full">
+                    <thead class="table-header">
+                        <tr>
+                            <th class="px-6 py-3 text-left">╨Э╨░╨╖╨▓╨░╨╜╨╕╨╡</th>
+                            <th class="px-6 py-3 text-left">╨в╨╕╨┐</th>
+                            <th class="px-6 py-3 text-left">╨Я╤А╨╛╨╕╨╖╨▓╨╛╨┤╨╕╤В╨╡╨╗╤М</th>
+                            <th class="px-6 py-3 text-left">╨а╨╡╨│. ╨╜╨╛╨╝╨╡╤А</th>
+                            <th class="px-6 py-3 text-left">╨Ф╨╡╨╣╤Б╤В╨▓╨╕╤П</th>
+                        </tr>
+                    </thead>
+                    <tbody id="products-table" class="divide-y divide-dark-700">
+                        <tr><td colspan="5" class="px-6 py-4 text-gray-400">╨Ч╨░╨│╤А╤Г╨╖╨║╨░...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Series View -->
+        <div id="series-view" class="view hidden">
+            <div class="mb-6">
+                <h2 class="text-3xl font-display font-bold text-white">╨б╨╡╤А╨╕╨╕</h2>
+                <p class="text-gray-400">╨а╨╡╨│╨╕╤Б╤В╤А╨░╤Ж╨╕╤П ╨┐╨░╤А╤В╨╕╨╣ ╤Б ╨┤╨░╤В╨░╨╝╨╕ ╨▓╤Л╨┐╤Г╤Б╨║╨░ ╨╕ ╤Б╤А╨╛╨║╨░╨╝╨╕ ╤Е╤А╨░╨╜╨╡╨╜╨╕╤П</p>
+            </div>
+            <div class="flex justify-between items-center mt-4">
+                <button onclick="openModal('series-modal')" class="btn btn-primary">
+                    <i class="fas fa-plus mr-2"></i>╨Ф╨╛╨▒╨░╨▓╨╕╤В╤М ╤Б╨╡╤А╨╕╤О
+                </button>
+            </div>
+            <div class="card overflow-hidden">
+                <table class="w-full">
+                    <thead class="table-header">
+                        <tr>
+                            <th class="px-6 py-3 text-left">╨Я╤А╨╛╨┤╤Г╨║╤В</th>
+                            <th class="px-6 py-3 text-left">╨Я╨░╤А╤В╨╕╤П</th>
+                            <th class="px-6 py-3 text-left">╨Ф╨░╤В╨░ ╨▓╤Л╨┐╤Г╤Б╨║╨░</th>
+                            <th class="px-6 py-3 text-left">╨Ш╤Б╤В╨╡╨║╨░╨╡╤В</th>
+                            <th class="px-6 py-3 text-left">╨б╤В╨░╤В╤Г╤Б</th>
+                        </tr>
+                    </thead>
+                    <tbody id="series-table" class="divide-y divide-dark-700">
+                        <tr><td colspan="5" class="px-6 py-4 text-gray-400">╨Ч╨░╨│╤А╤Г╨╖╨║╨░...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Samples View -->
+        <div id="samples-view" class="view hidden">
+            <div class="mb-6">
+                <h2 class="text-3xl font-display font-bold text-white">╨Ъ╨╛╨╜╤В╤А╨╛╨╗╤М╨╜╤Л╨╡ ╨╛╨▒╤А╨░╨╖╤Ж╤Л</h2>
+                <p class="text-gray-400">╨Ф╨╡╤В╨░╨╗╤М╨╜╤Л╨╣ ╤Г╤З╤С╤В ╨╛╨▒╤А╨░╨╖╤Ж╨╛╨▓ ╤Б ╤Г╤Б╨╗╨╛╨▓╨╕╤П╨╝╨╕ ╤Е╤А╨░╨╜╨╡╨╜╨╕╤П</p>
+            </div>
+            <div class="flex justify-between items-center mt-4">
+                <button onclick="openModal('sample-modal')" class="btn btn-primary">
+                    <i class="fas fa-plus mr-2"></i>╨Ф╨╛╨▒╨░╨▓╨╕╤В╤М ╨╛╨▒╤А╨░╨╖╨╡╤Ж
+                </button>
+            </div>
+            <div class="card overflow-hidden">
+                <table class="w-full">
+                    <thead class="table-header">
+                        <tr>
+                            <th class="px-6 py-3 text-left">╨б╨╡╤А╨╕╤П</th>
+                            <th class="px-6 py-3 text-left">╨Э╨╛╨╝╨╡╤А</th>
+                            <th class="px-6 py-3 text-left">╨Ю╤Б╤В╨░╤В╨╛╨║</th>
+                            <th class="px-6 py-3 text-left">╨е╤А╨░╨╜╨╡╨╜╨╕╨╡</th>
+                            <th class="px-6 py-3 text-left">╨Ь╨╡╤Б╤В╨╛</th>
+                            <th class="px-6 py-3 text-left">╨б╤В╨░╤В╤Г╤Б</th>
+                        </tr>
+                    </thead>
+                    <tbody id="samples-table" class="divide-y divide-dark-700">
+                        <tr><td colspan="6" class="px-6 py-4 text-gray-400">╨Ч╨░╨│╤А╤Г╨╖╨║╨░...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Reports View -->
+        <div id="reports-view" class="view hidden">
+            <div class="mb-6">
+                <h2 class="text-3xl font-display font-bold text-white">╨Ю╤В╤З╤С╤В╤Л</h2>
+                <p class="text-gray-400">╨б╨▓╨╛╨┤╨║╨╕ ╨┤╨╗╤П ╨╕╨╜╤Б╨┐╨╡╨║╤Ж╨╕╨╣ ╨╕ ╨▓╨╜╤Г╤В╤А╨╡╨╜╨╜╨╕╤Е ╨░╤Г╨┤╨╕╤В╨╛╨▓</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-4">
+                <div class="card p-6 hover:bg-dark-700 transition-colors cursor-pointer" onclick="generateReport('inventory_summary')">
+                    <div class="flex items-center space-x-4">
+                        <div class="bg-blue-600/20 p-3 rounded-lg">
+                            <i class="fas fa-boxes text-blue-500 text-2xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold">╨б╨▓╨╛╨┤╨║╨░ ╨┐╨╛ ╨╛╤Б╤В╨░╤В╨║╨░╨╝</h3>
+                            <p class="text-gray-400 text-sm">╨в╨╡╨║╤Г╤Й╨╕╨╡ ╨╛╤Б╤В╨░╤В╨║╨╕ ╨┐╨╛ ╨▓╤Б╨╡╨╝ ╤Б╨╡╤А╨╕╤П╨╝</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card p-6 hover:bg-dark-700 transition-colors cursor-pointer" onclick="generateReport('expiration_report')">
+                    <div class="flex items-center space-x-4">
+                        <div class="bg-red-600/20 p-3 rounded-lg">
+                            <i class="fas fa-exclamation-triangle text-red-500 text-2xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold">╨Ш╤Б╤В╨╡╤З╨╡╨╜╨╕╨╡ ╤Б╤А╨╛╨║╨░</h3>
+                            <p class="text-gray-400 text-sm">╨Ю╨▒╤А╨░╨╖╤Ж╤Л, ╨╕╤Б╤В╨╡╨║╨░╤О╤Й╨╕╨╡ ╨▓ ╨▒╨╗╨╕╨╢╨░╨╣╤И╨╕╨╡ 6 ╨╝╨╡╤Б╤П╤Ж╨╡╨▓</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card p-6 hover:bg-dark-700 transition-colors cursor-pointer" onclick="generateReport('withdrawal_history')">
+                    <div class="flex items-center space-x-4">
+                        <div class="bg-green-600/20 p-3 rounded-lg">
+                            <i class="fas fa-history text-green-500 text-2xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold">╨Ш╤Б╤В╨╛╤А╨╕╤П ╨╛╤В╨▒╨╛╤А╨╛╨▓</h3>
+                            <p class="text-gray-400 text-sm">╨Я╨╛╨╗╨╜╨░╤П ╨╕╤Б╤В╨╛╤А╨╕╤П ╨╛╤В╨▒╨╛╤А╨╛╨▓</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card p-6 hover:bg-dark-700 transition-colors cursor-pointer" onclick="generateReport('audit_trail')">
+                    <div class="flex items-center space-x-4">
+                        <div class="bg-purple-600/20 p-3 rounded-lg">
+                            <i class="fas fa-shield-alt text-purple-500 text-2xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold">╨Р╤Г╨┤╨╕╤В╨╜╨░╤П ╤В╤А╨░╤Б╤Б╨░</h3>
+                            <p class="text-gray-400 text-sm">╨Т╤Б╨╡ ╨╕╨╖╨╝╨╡╨╜╨╡╨╜╨╕╤П ╨▓ ╤Б╨╕╤Б╤В╨╡╨╝╨╡</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card p-6 hover:bg-dark-700 transition-colors cursor-pointer" onclick="generateReport('consumption_forecast')">
+                    <div class="flex items-center space-x-4">
+                        <div class="bg-orange-600/20 p-3 rounded-lg">
+                            <i class="fas fa-chart-line text-orange-500 text-2xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold">╨Я╤А╨╛╨│╨╜╨╛╨╖ ╤А╨░╤Б╤Е╨╛╨┤╨╛╨▓</h3>
+                            <p class="text-gray-400 text-sm">AI-╨┐╤А╨╛╨│╨╜╨╛╨╖ ╤А╨░╤Б╤Е╨╛╨┤╨╛╨▓╨░╨╜╨╕╤П ╨╝╨░╤В╨╡╤А╨╕╨░╨╗╨╛╨▓</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="report-result" class="mt-8 card p-6 hidden">
+                <h3 class="text-xl font-bold mb-4">╨а╨╡╨╖╤Г╨╗╤М╤В╨░╤В ╨╛╤В╤З╤С╤В╨░</h3>
+                <pre id="report-content" class="bg-dark-900 p-4 rounded-lg overflow-auto text-sm"></pre>
+            </div>
+        </div>
+    </main>
+
+    <!-- Product Modal -->
+    <div id="product-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center">
+        <div class="card p-6 w-full max-w-md">
+            <h3 class="text-xl font-bold mb-4">╨Ф╨╛╨▒╨░╨▓╨╕╤В╤М ╨┐╤А╨╛╨┤╤Г╨║╤В</h3>
+            <form id="product-form" class="space-y-4">
+                <input type="text" name="name" placeholder="╨Э╨░╨╖╨▓╨░╨╜╨╕╨╡" class="input" required>
+                <select name="product_type" class="input" required>
+                    <option value="">╨Т╤Л╨▒╨╡╤А╨╕╤В╨╡ ╤В╨╕╨┐</option>
+                    <option value="pharmaceutical">╨Ы╨╡╨║╨░╤А╤Б╤В╨▓╨╡╨╜╨╜╨╛╨╡ ╤Б╤А╨╡╨┤╤Б╤В╨▓╨╛</option>
+                    <option value="biological">╨С╨╕╨╛╨╗╨╛╨│╨╕╤З╨╡╤Б╨║╨╛╨╡</option>
+                    <option value="control_standard">╨Ъ╨╛╨╜╤В╤А╨╛╨╗╤М╨╜╤Л╨╣ ╤Б╤В╨░╨╜╨┤╨░╤А╤В</option>
+                    <option value="chemical">╨е╨╕╨╝╨╕╤З╨╡╤Б╨║╨╛╨╡</option>
+                </select>
+                <input type="text" name="manufacturer" placeholder="╨Я╤А╨╛╨╕╨╖╨▓╨╛╨┤╨╕╤В╨╡╨╗╤М" class="input">
+                <input type="text" name="code" placeholder="╨Ъ╨╛╨┤" class="input">
+                <input type="text" name="registration_number" placeholder="╨а╨╡╨│╨╕╤Б╤В╤А╨░╤Ж╨╕╨╛╨╜╨╜╤Л╨╣ ╨╜╨╛╨╝╨╡╤А" class="input">
+                <div class="flex space-x-3">
+                    <button type="submit" class="btn btn-primary flex-1">╨б╨╛╨╖╨┤╨░╤В╤М</button>
+                    <button type="button" onclick="closeModal('product-modal')" class="btn btn-secondary flex-1">╨Ю╤В╨╝╨╡╨╜╨░</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost';
+
+        // View navigation
+        function showView(view) {
+            document.querySelectorAll('.view').forEach(v => v.classList.add('hidden'));
+            document.getElementById(`${view}-view`).classList.remove('hidden');
+            loadView(view);
+        }
+
+        // Modal functions
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.remove('hidden');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+
+        // Load data for views
+        async function loadView(view) {
+            try {
+                switch(view) {
+                    case 'dashboard':
+                        await loadDashboard();
+                        break;
+                    case 'products':
+                        await loadProducts();
+                        break;
+                    case 'series':
+                        await loadSeries();
+                        break;
+                    case 'samples':
+                        await loadSamples();
+                        break;
+                }
+            } catch (error) {
+                console.error('Error loading data:', error);
+            }
+        }
+
+        // Global variables
+        let withdrawalsChart = null;
+
+        // Dashboard
+        async function loadDashboard() {
+            try {
+                const stats = await fetch(`${API_URL}/withdrawals/statistics`).then(r => r.json());
+                document.getElementById('stat-products').textContent = stats.total_products || 0;
+                document.getElementById('stat-series').textContent = stats.total_series || 0;
+                document.getElementById('stat-samples').textContent = stats.total_samples || 0;
+                document.getElementById('stat-withdrawals').textContent = stats.total_withdrawals || 0;
+
+                // Recent withdrawals
+                const withdrawals = await fetch(`${API_URL}/withdrawals/`).then(r => r.json()).catch(() => []);
+                const recentDiv = document.getElementById('recent-withdrawals');
+                if (Array.isArray(withdrawals) && withdrawals.length > 0) {
+                    recentDiv.innerHTML = withdrawals.slice(0, 5).map(w => `
+                        <div class="flex items-center justify-between p-3 bg-dark-900 rounded-lg">
+                            <div>
+                                <p class="font-medium">${w.analysis_type || w.purpose || '╨Ю╤В╨▒╨╛╤А'}</p>
+                                <p class="text-sm text-gray-400">${w.quantity} ╤И╤В тАв ${w.purpose || ''}</p>
+                            </div>
+                            <span class="text-sm text-gray-400">${w.withdrawal_date ? new Date(w.withdrawal_date).toLocaleDateString() : '-'}</span>
+                        </div>
+                    `).join('');
+                } else {
+                    recentDiv.innerHTML = '<p class="text-gray-400">╨Э╨╡╤В ╨┤╨░╨╜╨╜╤Л╤Е</p>';
+                }
+
+                // Expiring samples
+                const expiring = await fetch(`${API_URL}/samples/expiring/soon`).then(r => r.json()).catch(() => []);
+                const expiringDiv = document.getElementById('expiring-samples');
+                if (Array.isArray(expiring) && expiring.length > 0) {
+                    expiringDiv.innerHTML = expiring.slice(0, 10).map(s => `
+                        <div class="flex items-center justify-between p-3 bg-dark-900 rounded-lg border-l-4 ${s.status === 'DEPLETED' ? 'border-orange-500' : 'border-yellow-500'}">
+                            <div>
+                                <p class="font-medium">${s.sample_number} | ${s.product_name || 'Unknown'}</p>
+                                <p class="text-sm text-gray-400">╨Я╨░╤А╤В╨╕╤П: ${s.batch_number || '-'} | ╨Ю╤Б╤В╨░╤В╨╛╨║: ${s.current_quantity} ${s.unit || '╤И╤В'}</p>
+                            </div>
+                            <span class="text-sm text-gray-400">╨Ш╤Б╤В╨╡╨║╨░╨╡╤В: ${s.expiration_date ? new Date(s.expiration_date).toLocaleDateString() : '-'}</span>
+                        </div>
+                    `).join('');
+                } else {
+                    expiringDiv.innerHTML = '<p class="text-gray-400">╨Э╨╡╤В ╨╕╤Б╤В╨╡╨║╨░╤О╤Й╨╕╤Е ╨╛╨▒╤А╨░╨╖╤Ж╨╛╨▓ ╨▓ ╨▒╨╗╨╕╨╢╨░╨╣╤И╨╕╨╡ 30 ╨┤╨╜╨╡╨╣</p>';
+                }
+
+                // Low quantity samples
+                const lowQty = await fetch(`${API_URL}/samples/low-quantity`).then(r => r.json()).catch(() => []);
+                const lowQtyDiv = document.getElementById('low-quantity-samples');
+                if (Array.isArray(lowQty) && lowQty.length > 0) {
+                    lowQtyDiv.innerHTML = lowQty.slice(0, 10).map(s => `
+                        <div class="flex items-center justify-between p-3 bg-dark-900 rounded-lg border-l-4 ${s.percentage < 10 ? 'border-red-500' : 'border-orange-500'}">
+                            <div>
+                                <p class="font-medium">${s.sample_number} | ${s.product_name || 'Unknown'}</p>
+                                <p class="text-sm text-gray-400">╨Я╨░╤А╤В╨╕╤П: ${s.batch_number || '-'} | ╨Ю╤Б╤В╨░╤В╨╛╨║: ${s.current_quantity}/${s.initial_quantity} (${s.percentage}%)</p>
+                            </div>
+                            <span class="text-sm font-bold ${s.percentage < 10 ? 'text-red-400' : 'text-orange-400'}">${s.percentage}%</span>
+                        </div>
+                    `).join('');
+                } else {
+                    lowQtyDiv.innerHTML = '<p class="text-gray-400">╨Э╨╡╤В ╨╝╨░╤В╨╡╤А╨╕╨░╨╗╨╛╨▓ ╤Б ╨╜╨╕╨╖╨║╨╕╨╝ ╨╛╤Б╤В╨░╤В╨║╨╛╨╝</p>';
+                }
+
+                // Withdrawal trends chart
+                const trends = await fetch(`${API_URL}/withdrawals/trends`).then(r => r.json()).catch(() => ({data: []}));
+                if (trends.data && trends.data.length > 0) {
+                    const ctx = document.getElementById('withdrawalsChart').getContext('2d');
+                    
+                    if (withdrawalsChart) {
+                        withdrawalsChart.destroy();
+                    }
+                    
+                    withdrawalsChart = new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: trends.data.map(d => d.date),
+                            datasets: [{
+                                label: '╨Ъ╨╛╨╗╨╕╤З╨╡╤Б╤В╨▓╨╛ ╨╛╤В╨▒╨╛╤А╨╛╨▓',
+                                data: trends.data.map(d => d.count),
+                                borderColor: '#3b82f6',
+                                backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                                tension: 0.4,
+                                fill: true
+                            }, {
+                                label: '╨Ю╨▒╤К╤С╨╝ (╤И╤В)',
+                                data: trends.data.map(d => d.total_quantity),
+                                borderColor: '#10b981',
+                                backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                                tension: 0.4,
+                                fill: true
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    labels: { color: '#9ca3af' }
+                                }
+                            },
+                            scales: {
+                                x: {
+                                    ticks: { color: '#9ca3af' },
+                                    grid: { color: '#374151' }
+                                },
+                                y: {
+                                    ticks: { color: '#9ca3af' },
+                                    grid: { color: '#374151' }
+                                }
+                            }
+                        }
+                    });
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+
+        // Products
+        async function loadProducts() {
+            try {
+                const products = await fetch(`${API_URL}/products/`).then(r => r.json());
+                const tbody = document.getElementById('products-table');
+                tbody.innerHTML = products.map(p => `
+                    <tr class="table-row">
+                        <td class="px-6 py-4">${p.name}</td>
+                        <td class="px-6 py-4"><span class="px-2 py-1 bg-blue-600/20 text-blue-400 rounded text-sm">${p.product_type}</span></td>
+                        <td class="px-6 py-4">${p.manufacturer || '-'}</td>
+                        <td class="px-6 py-4">${p.registration_number || '-'}</td>
+                        <td class="px-6 py-4">
+                            <button class="text-blue-400 hover:text-blue-300 mr-3"><i class="fas fa-edit"></i></button>
+                            <button class="text-red-400 hover:text-red-300"><i class="fas fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (error) {
+                document.getElementById('products-table').innerHTML = '<tr><td colspan="5" class="px-6 py-4 text-red-400">╨Ю╤И╨╕╨▒╨║╨░ ╨╖╨░╨│╤А╤Г╨╖╨║╨╕</td></tr>';
+            }
+        }
+
+        // Series
+        async function loadSeries() {
+            try {
+                const series = await fetch(`${API_URL}/series/`).then(r => r.json());
+                const tbody = document.getElementById('series-table');
+                tbody.innerHTML = series.map(s => `
+                    <tr class="table-row">
+                        <td class="px-6 py-4">${s.registry_number}</td>
+                        <td class="px-6 py-4">${s.batch_number}</td>
+                        <td class="px-6 py-4">${new Date(s.release_date).toLocaleDateString()}</td>
+                        <td class="px-6 py-4">${new Date(s.expiration_date).toLocaleDateString()}</td>
+                        <td class="px-6 py-4"><span class="px-2 py-1 bg-green-600/20 text-green-400 rounded text-sm">${s.status}</span></td>
+                    </tr>
+                `).join('');
+            } catch (error) {
+                document.getElementById('series-table').innerHTML = '<tr><td colspan="5" class="px-6 py-4 text-red-400">╨Ю╤И╨╕╨▒╨║╨░ ╨╖╨░╨│╤А╤Г╨╖╨║╨╕</td></tr>';
+            }
+        }
+
+        // Samples
+        async function loadSamples() {
+            try {
+                const samples = await fetch(`${API_URL}/samples/`).then(r => r.json());
+                const tbody = document.getElementById('samples-table');
+                tbody.innerHTML = samples.map(s => `
+                    <tr class="table-row">
+                        <td class="px-6 py-4">${s.registry_number || '-'}</td>
+                        <td class="px-6 py-4">${s.sample_number}</td>
+                        <td class="px-6 py-4">${s.current_quantity} ${s.unit}</td>
+                        <td class="px-6 py-4">${s.storage_condition}</td>
+                        <td class="px-6 py-4">${s.storage_location || '-'}</td>
+                        <td class="px-6 py-4"><span class="px-2 py-1 bg-green-600/20 text-green-400 rounded text-sm">${s.status}</span></td>
+                    </tr>
+                `).join('');
+            } catch (error) {
+                document.getElementById('samples-table').innerHTML = '<tr><td colspan="6" class="px-6 py-4 text-red-400">╨Ю╤И╨╕╨▒╨║╨░ ╨╖╨░╨│╤А╤Г╨╖╨║╨╕</td></tr>';
+            }
+        }
+
+        // Generate report
+        async function generateReport(type) {
+            try {
+                const report = await fetch(`${API_URL}/withdrawals/reports`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ report_type: type })
+                }).then(r => r.json());
+
+                const data = await fetch(`${API_URL}/withdrawals/reports/${report.id}`).then(r => r.json());
+                
+                document.getElementById('report-result').classList.remove('hidden');
+                
+                // Format the report content
+                let html = '';
+                if (data.content) {
+                    html = '<div class="whitespace-pre-wrap">' + data.content + '</div>';
+                } else if (data.samples && Array.isArray(data.samples)) {
+                    html = '<div class="overflow-x-auto"><table class="min-w-full divide-y divide-dark-700">';
+                    html += '<thead class="bg-dark-700"><tr>';
+                    html += '<th class="px-4 py-2 text-left text-xs font-medium text-gray-300 uppercase">╨а╨╡╨│. ╨╜╨╛╨╝╨╡╤А</th>';
+                    html += '<th class="px-4 py-2 text-left text-xs font-medium text-gray-300 uppercase">╨Я╤А╨╛╨┤╤Г╨║╤В</th>';
+                    html += '<th class="px-4 py-2 text-left text-xs font-medium text-gray-300 uppercase">тДЦ ╨╛╨▒╤А╨░╨╖╤Ж╨░</th>';
+                    html += '<th class="px-4 py-2 text-left text-xs font-medium text-gray-300 uppercase">╨Ю╤Б╤В╨░╤В╨╛╨║</th>';
+                    html += '<th class="px-4 py-2 text-left text-xs font-medium text-gray-300 uppercase">╨б╤В╨░╤В╤Г╤Б</th>';
+                    html += '<th class="px-4 py-2 text-left text-xs font-medium text-gray-300 uppercase">╨Ы╨╛╨║╨░╤Ж╨╕╤П</th>';
+                    html += '</tr></thead><tbody class="bg-dark-800 divide-y divide-dark-700">';
+                    data.samples.forEach(s => {
+                        html += '<tr>';
+                        html += '<td class="px-4 py-2 text-sm">' + (s.registry_number || '-') + '</td>';
+                        html += '<td class="px-4 py-2 text-sm">' + (s.name || '-') + '</td>';
+                        html += '<td class="px-4 py-2 text-sm">' + (s.sample_number || '-') + '</td>';
+                        html += '<td class="px-4 py-2 text-sm">' + (s.current_quantity || 0) + ' ' + (s.unit || '') + '</td>';
+                        html += '<td class="px-4 py-2 text-sm"><span class="px-2 py-1 text-xs rounded-full ' + 
+                            (s.status === 'expired' ? 'bg-red-600/20 text-red-400' : 
+                             s.status === 'DEPLETED' ? 'bg-orange-600/20 text-orange-400' : 
+                             'bg-green-600/20 text-green-400') + '">' + (s.status || '-') + '</span></td>';
+                        html += '<td class="px-4 py-2 text-sm">' + (s.storage_location || '-') + '</td>';
+                        html += '</tr>';
+                    });
+                    html += '</tbody></table></div>';
+                } else if (data.summary || data.forecast || data.recommendations) {
+                    html = '<div class="space-y-4">';
+                    if (data.summary) html += '<div class="p-4 bg-dark-700 rounded-lg"><h4 class="font-bold mb-2">╨б╨▓╨╛╨┤╨║╨░</h4><p class="text-sm whitespace-pre-wrap">' + data.summary + '</p></div>';
+                    if (data.forecast) html += '<div class="p-4 bg-dark-700 rounded-lg"><h4 class="font-bold mb-2">╨Я╤А╨╛╨│╨╜╨╛╨╖</h4><p class="text-sm whitespace-pre-wrap">' + data.forecast + '</p></div>';
+                    if (data.recommendations) html += '<div class="p-4 bg-dark-700 rounded-lg"><h4 class="font-bold mb-2">╨а╨╡╨║╨╛╨╝╨╡╨╜╨┤╨░╤Ж╨╕╨╕</h4><p class="text-sm whitespace-pre-wrap">' + data.recommendations + '</p></div>';
+                    html += '</div>';
+                } else {
+                    html = '<pre class="text-sm bg-dark-700 p-4 rounded-lg overflow-x-auto">' + JSON.stringify(data, null, 2) + '</pre>';
+                }
+                
+                document.getElementById('report-content').innerHTML = html;
+            } catch (error) {
+                alert('╨Ю╤И╨╕╨▒╨║╨░ ╨│╨╡╨╜╨╡╤А╨░╤Ж╨╕╨╕ ╨╛╤В╤З╤С╤В╨░: ' + error.message);
+            }
+        }
+
+        // Product form
+        document.getElementById('product-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData);
+
+            try {
+                await fetch(`${API_URL}/products/`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                closeModal('product-modal');
+                e.target.reset();
+                loadProducts();
+            } catch (error) {
+                alert('╨Ю╤И╨╕╨▒╨║╨░ ╤Б╨╛╨╖╨┤╨░╨╜╨╕╤П ╨┐╤А╨╛╨┤╤Г╨║╤В╨░');
+            }
+        });
+
+        // Initial load
+        showView('dashboard');
+    </script>
+</body>
+</html>

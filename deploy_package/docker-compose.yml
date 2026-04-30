@@ -1,0 +1,23 @@
+version: '3.8'
+
+services:
+  # Main API Application (using SQLite)
+  api:
+    build: .
+    container_name: samplika_api
+    command: uvicorn app.main_clean:app --host 0.0.0.0 --port 80
+    ports:
+      - "80:80"
+    volumes:
+      - samplika_data:/data
+    networks:
+      - samplika_network
+    environment:
+      - DATABASE_URL=sqlite:////data/samplika.db
+
+volumes:
+  samplika_data:
+
+networks:
+  samplika_network:
+    driver: bridge

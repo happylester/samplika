@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test</title>
+</head>
+<body>
+    <div id="dashboard-view" class="view">Dashboard</div>
+    <div id="series-view" class="view hidden">Series</div>
+    <div id="samples-view" class="view hidden">Samples</div>
+    <div id="reports-view" class="view hidden">Reports</div>
+    
+    <button onclick="showView('dashboard')">Dashboard</button>
+    <button onclick="showView('series')">Series</button>
+    <button onclick="showView('samples')">Samples</button>
+    <button onclick="showView('reports')">Reports</button>
+    
+    <script>
+        function showView(view) {
+            console.log('showView:', view);
+            document.querySelectorAll('.view').forEach(v => v.classList.add('hidden'));
+            const el = document.getElementById(view + '-view');
+            console.log('Found:', el);
+            if (el) el.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>

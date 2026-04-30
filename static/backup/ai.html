@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Samplika - AI Помощник</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #0a0a0a; color: #e5e5e5; }
+        .card { background: #111111; border: 1px solid #262626; }
+        .btn { transition: all 0.2s; }
+        .btn:hover { transform: translateY(-1px); }
+        .active-tab { color: #60a5fa; border-bottom: 2px solid #60a5fa; }
+        .loading { animation: pulse 1.5s infinite; }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <div class="flex items-center justify-between mb-8">
+            <div class="flex items-center space-x-4">
+                <div class="bg-gradient-to-br from-blue-500 to-purple-600 p-3 rounded-lg">
+                    <i class="fas fa-robot text-white text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-3xl font-bold bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">AI Помощник Samplika</h1>
+                    <p class="text-gray-400">Интеллектуальный анализ данных образцов</p>
+                </div>
+            </div>
+            <a href="/" class="text-gray-400 hover:text-white transition-colors">
+                <i class="fas fa-arrow-left mr-2"></i>Назад
+            </a>
+        </div>
+
+        <div class="flex space-x-6 mb-8 border-b border-gray-700">
+            <button onclick="switchTab('redistribution')" class="tab-btn active-tab py-2 px-4 text-sm font-medium">
+                <i class="fas fa-exchange-alt mr-2"></i>Перераспределение
+            </button>
+            <button onclick="switchTab('shelflife')" class="tab-btn py-2 px-4 text-sm font-medium">
+                <i class="fas fa-clock mr-2"></i>Сроки хранения
+            </button>
+            <button onclick="switchTab('protocol')" class="tab-btn py-2 px-4 text-sm font-medium">
+                <i class="fas fa-file-alt mr-2"></i>Протокол отбора
+            </button>
+            <button onclick="switchTab('depletion')" class="tab-btn py-2 px-4 text-sm font-medium">
+                <i class="fas fa-exclamation-triangle mr-2"></i>Риск исчерпания
+            </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-1 space-y-6">
+                <div id="tab-redistribution" class="tab-content">
+                    <div class="card rounded-lg p-6">
+                        <h3 class="text-lg font-semibold mb-4 text-blue-400">Рекомендации по перераспределению</h3>
+                        <p class="text-sm text-gray-400 mb-4">Анализ дефицита и предложение оптимального перераспределения между площадками</p>
+                        <button onclick="analyzeRedistribution()" class="btn w-full bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded">
+                            <i class="fas fa-magic mr-2"></i>Анализировать
+                        </button>
+                    </div>
+                </div>
+
+                <div id="tab-shelflife" class="tab-content hidden">
+                    <div class="card rounded-lg p-6">
+                        <h3 class="text-lg font-semibold mb-4 text-red-400">Расхождения сроков хранения</h3>
+                        <p class="text-sm text-gray-400 mb-4">Выявление серий с расхождениями между фактическими и регламентными сроками</p>
+                        <button onclick="analyzeShelfLife()" class="btn w-full bg-red-600 hover:bg-red-700 text-white py-2 px-4 rounded">
+                            <i class="fas fa-search mr-2"></i>Проверить
+                        </button>
+                    </div>
+                </div>
+
+                <div id="tab-protocol" class="tab-content hidden">
+                    <div class="card rounded-lg p-6">
+                        <h3 class="text-lg font-semibold mb-4 text-green-400">Генерация протокола</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium mb-1 text-gray-300">Номер образца</label>
+                                <input type="number" id="protocol-sample-id" class="w-full bg-gray-800 border border-gray-700 rounded p-2 text-white" placeholder="1">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-1 text-gray-300">Цель отбора</label>
+                                <input type="text" id="protocol-purpose" class="w-full bg-gray-800 border border-gray-700 rounded p-2 text-white" placeholder="Стандартный контроль качества">
+                            </div>
+                            <button onclick="generateProtocol()" class="btn w-full bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded">
+                                <i class="fas fa-generate mr-2"></i>Сгенерировать
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab-depletion" class="tab-content hidden">
+                    <div class="card rounded-lg p-6">
+                        <h3 class="text-lg font-semibold mb-4 text-yellow-400">Риск исчерпания</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium mb-1 text-gray-300">ID образца</label>
+                                <input type="number" id="depletion-sample-id" class="w-full bg-gray-800 border border-gray-700 rounded p-2 text-white" placeholder="1">
+                            </div>
+                            <button onclick="checkDepletionRisk()" class="btn w-full bg-yellow-600 hover:bg-yellow-700 text-white py-2 px-4 rounded">
+                                <i class="fas fa-calculator mr-2"></i>Оценить риск
+                            </button>
+                        </div>
+                        <div class="mt-4 pt-4 border-t border-gray-700">
+                            <button onclick="checkAllDepletionRisk()" class="btn w-full bg-gray-700 hover:bg-gray-600 text-white py-2 px-4 rounded text-sm">
+                                <i class="fas fa-list mr-2"></i>Проверить все образцы
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-2">
+                <div class="card rounded-lg p-6 min-h-[500px]">
+                    <div id="result-content" class="prose prose-invert max-w-none">
+                        <div class="text-center text-gray-500 py-20">
+                            <i class="fas fa-robot text-6xl mb-4 opacity-50"></i>
+                            <p class="text-lg">Выберите функцию и нажмите кнопку для анализа</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost';
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active-tab'));
+            document.getElementById('tab-' + tab).classList.remove('hidden');
+            event.target.closest('.tab-btn').classList.add('active-tab');
+        }
+
+        function showLoading() {
+            document.getElementById('result-content').innerHTML = '<div class="text-center text-gray-400 py-20 loading"><i class="fas fa-spinner text-4xl mb-4"></i><p>Анализ данных...</p></div>';
+        }
+
+        function showResult(content) {
+            document.getElementById('result-content').innerHTML = '<div class="whitespace-pre-line text-gray-300">' + content + '</div>';
+        }
+
+        function showError(error) {
+            document.getElementById('result-content').innerHTML = '<div class="bg-red-900/30 border border-red-500 rounded p-4 text-red-400"><i class="fas fa-exclamation-circle mr-2"></i>Ошибка: ' + error + '</div>';
+        }
+
+        async function analyzeRedistribution() {
+            showLoading();
+            try {
+                const response = await fetch(API_URL + '/ai/redistribution');
+                const data = await response.json();
+                if (data.success) {
+                    showResult(data.data.recommendations);
+                } else {
+                    showError(data.message);
+                }
+            } catch (e) {
+                showError(e.message);
+            }
+        }
+
+        async function analyzeShelfLife() {
+            showLoading();
+            try {
+                const response = await fetch(API_URL + '/ai/shelf-life/discrepancies');
+                const data = await response.json();
+                if (data.success) {
+                    showResult(data.data.discrepancies);
+                } else {
+                    showError(data.message);
+                }
+            } catch (e) {
+                showError(e.message);
+            }
+        }
+
+        async function generateProtocol() {
+            const sampleId = document.getElementById('protocol-sample-id').value;
+            const purpose = document.getElementById('protocol-purpose').value;
+            
+            if (!sampleId) {
+                showError('Введите номер образца');
+                return;
+            }
+
+            showLoading();
+            try {
+                const response = await fetch(API_URL + '/ai/protocol/generate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ sample_id: parseInt(sampleId), purpose: purpose || 'Стандартный контроль качества', analysis_type: 'general' })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    showResult(data.data.protocol);
+                } else {
+                    showError(data.message);
+                }
+            } catch (e) {
+                showError(e.message);
+            }
+        }
+
+        async function checkDepletionRisk() {
+            const sampleId = document.getElementById('depletion-sample-id').value;
+            
+            if (!sampleId) {
+                showError('Введите ID образца');
+                return;
+            }
+
+            showLoading();
+            try {
+                const response = await fetch(API_URL + '/ai/depletion-risk/' + sampleId);
+                const data = await response.json();
+                if (data.success) {
+                    showResult(data.data.risk_assessment);
+                } else {
+                    showError(data.message);
+                }
+            } catch (e) {
+                showError(e.message);
+            }
+        }
+
+        async function checkAllDepletionRisk() {
+            showLoading();
+            try {
+                const response = await fetch(API_URL + '/ai/depletion-risk/all');
+                const results = await response.json();
+                
+                let html = '<h3 class="text-lg font-semibold mb-4">Оценка риска для всех образцов</h3>';
+                results.forEach(r => {
+                    html += '<div class="mb-4 p-4 bg-gray-800 rounded"><div class="whitespace-pre-line text-sm">' + r.data.risk_assessment + '</div></div>';
+                });
+                
+                if (results.length === 0) {
+                    html = '<p class="text-gray-500">Нет активных образцов для анализа</p>';
+                }
+                
+                showResult(html);
+            } catch (e) {
+                showError(e.message);
+            }
+        }
+    </script>
+</body>
+</html>
